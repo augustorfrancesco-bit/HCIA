@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>{{ mode }}</h2>
+    <p><b>Labeled so far:</b> {{ labeled_count }}</p>
+    <p><b>Remaining unlabeled:</b> {{ remaining_count }}</p>
+
+    <h3>Test Accuracy: {{ accuracy|floatformat:4 }}</h3>
+
+    <table border="1">
+        <tr>
+            <th>Label</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th>
+        </tr>
+        {% for label, metrics in report.items %}
+            {% if metrics.precision %}
+            <tr>
+                <td>{{ label }}</td>
+                <td>{{ metrics.precision|floatformat:2 }}</td>
+                <td>{{ metrics.recall|floatformat:2 }}</td>
+                <td>{{ metrics.f1_score|floatformat:2 }}</td>
+                <td>{{ metrics.support }}</td>
+            </tr>
+            {% endif %}
+        {% endfor %}
+    </table>
+
+    <form method="get" action="{% url 'project2:task2_step' %}">
+        <button type="submit">Next Step</button>
+    </form>
+
+    <form method="get" action="{% url 'project2:task2_index' %}">
+        <button type="submit">Back to Strategy Selection</button>
+    </form>
+</div>
+{% endblock %}

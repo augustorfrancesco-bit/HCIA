@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'home/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="box">
+    <div class="title-container">
+        <div class="title">Project 2 - Task 2: Active Learning</div>
+    </div>
+
+    <p class="centered-text">
+        Select your active learning strategy and parameters below.
+    </p>
+
+    <form action="{% url 'project2:task2_start' %}" method="post" style="margin-top:20px;">
+        {% csrf_token %}
+        
+        <label for="seed_size"><strong>Seed Size:</strong></label>
+        <input type="number" name="seed_size" id="seed_size" value="20" min="1" required>
+        <br><br>
+
+        <label for="batch_size"><strong>Batch Size:</strong></label>
+        <input type="number" name="batch_size" id="batch_size" value="10" min="1" required>
+        <br><br>
+
+        <label for="strategy"><strong>Strategy:</strong></label>
+        <select name="strategy" id="strategy">
+            {% for strat in strategies %}
+                <option value="{{ strat }}">{{ strat|capfirst }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <button type="submit">Start Active Learning</button>
+    </form>
+
+    <a href="{% url 'project2:index' %}" 
+       class="btn btn-secondary" 
+       style="margin-top: 15px; display: inline-block;">
+        ← Back to Project 2
+    </a>
+</div>
+{% endblock %}

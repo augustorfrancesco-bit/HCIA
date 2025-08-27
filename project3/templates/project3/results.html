@@ -1,0 +1,19 @@
+<!-- project3/templates/project3/results.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 style="text-align:center;">Decision Tree Results</h1>
+    
+    <p><b>Test Accuracy:</b> {{ accuracy }}</p>
+    <p><b>Number of Leaves:</b> {{ n_leaves }}</p>
+
+    <div style="text-align:center; margin-top:20px;">
+        <img src="{{ tree_image_url }}" alt="Decision Tree Plot" style="max-width:100%; height:auto;">
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+        <a href="{% url 'project3:index' %}">⬅ Back to Project 3</a>
+    </div>
+</div>
+{% endblock %}

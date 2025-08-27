@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto; padding: 16px; background: white; border-radius: 8px;">
+  <h1>Project 3 – Interpretable Models</h1>
+  <p>
+    This project explores the trade-off between <strong>accuracy</strong> and <strong>interpretability</strong>
+    using Decision Trees on the <em>Palmer Penguins</em> dataset.
+  </p>
+
+  <!-- Task 1 -->
+  <div style="margin-top: 32px; padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
+    <h2>Task 1: Decision Tree</h2>
+    <p>Configure hyperparameters and train a decision tree.</p>
+    <form action="{% url 'project3:task1' %}" method="post">
+      {% csrf_token %}
+      <div style="display:flex; flex-wrap:wrap; gap:20px;">
+        <div>
+          <label>max_depth</label><br>
+          <input type="number" name="max_depth" min="1" step="1" value="{{ defaults.max_depth }}">
+        </div>
+        <div>
+          <label>min_samples_leaf</label><br>
+          <input type="number" name="min_samples_leaf" min="1" step="1" value="{{ defaults.min_samples_leaf }}">
+        </div>
+        <div>
+          <label>ccp_alpha</label><br>
+          <input type="number" name="ccp_alpha" min="0" step="0.0001" value="{{ defaults.ccp_alpha }}">
+        </div>
+        <div>
+          <label>test_size</label><br>
+          <input type="number" name="test_size" min="0.05" max="0.5" step="0.05" value="{{ defaults.test_size }}">
+        </div>
+        <div>
+          <label>random_state</label><br>
+          <input type="number" name="random_state" step="1" value="{{ defaults.random_state }}">
+        </div>
+      </div>
+      <button type="submit" style="margin-top: 16px;">Run Task 1</button>
+    </form>
+  </div>
+
+  <!-- Task 2 -->
+  <div style="margin-top: 32px; padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
+    <h2>Task 2: Sparse Decision Tree (λ)</h2>
+    <p>Experiment with a sparsity parameter λ to penalize model complexity.</p>
+    <form action="{% url 'project3:task2' %}" method="get">
+      <label for="lambda_init"><strong>Initial λ (ccp_alpha)</strong></label><br>
+      <input type="number" id="lambda_init" name="lambda" min="0" step="{{ defaults.lambda_step }}" value="{{ defaults.lambda_init }}">
+      <br>
+      <button type="submit" style="margin-top: 16px;">Go to Task 2</button>
+    </form>
+  </div>
+
+
+  <!-- Task 3 -->
+  <div style="margin-top: 32px; padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
+    <h2>Task 3: Logistic Regression (feature sparsity)</h2>
+    <p>Experiment with λ to control feature sparsity in logistic regression.</p>
+    <form action="{% url 'project3:task3' %}" method="post">
+      {% csrf_token %}
+      <button type="submit" style="margin-top: 16px;">Go to Task 3</button>
+    </form>
+  </div>
+
+  <!-- Task 4 -->
+  <div style="margin-top: 32px; padding: 16px; border: 1px solid #ddd; border-radius: 8px;">
+    <h2>Project 3 – Task 4: Counterfactual Explanations</h2>
+    <p>Select an example <em>x</em> and a target label. The system will propose
+    counterfactuals close to <em>x</em> that change the prediction.</p>
+    <form action="{% url 'project3:task4' %}" method="post">
+      {% csrf_token %}
+      <button type="submit" style="margin-top: 16px;">Go to Task 4</button>
+    </form>
+  </div>
+
+  
+
+
+
+  <div style="margin-top: 32px; text-align:center;">
+    <a href="{% url 'home:index' %}">
+      <button type="button">← Back to Home</button>
+    </a>
+  </div>
+
+
+</div>
+{% endblock %}

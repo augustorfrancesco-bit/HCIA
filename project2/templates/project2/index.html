@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'home/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="box">
+    <div class="title-container">
+        <div class="title">Project 2 - Overview</div>
+    </div>
+
+    <div class="summary" style="margin-bottom: 25px;">
+        <h2 style="text-align: center;">About the Classifier</h2>
+        <p style="text-align: justify;">
+            In this project, I developed a <strong>Logistic Regression</strong> sentiment classifier 
+            for the <strong>IMDB 50k reviews dataset</strong>. The model uses a 
+            <strong>TF-IDF Vectorizer</strong> to transform movie reviews into a numerical representation, 
+            capturing the importance of words relative to the entire dataset.
+        </p>
+        <p style="text-align: justify;">
+            The pipeline was implemented in <strong>Django</strong> and allows for two types of learning:
+            <ul>
+                <li><strong>Supervised Learning</strong> – Train or load a saved classifier with labeled data.</li>
+                <li><strong>Active Learning</strong> – Iteratively select the most informative samples for labeling using various strategies.</li>
+            </ul>
+            Additionally, I implemented a simulated user to automate the labeling process for testing purposes.
+        </p>
+        <p style="text-align: justify;">
+            This approach allows us to evaluate different active learning strategies, compare their efficiency, and 
+            understand how model performance improves with progressively labeled data.
+        </p>
+    </div>
+
+    <h2 style="text-align: center;">Choose a Task</h2>
+    <div style="text-align: center; margin-top: 20px;">
+        <form action="{% url 'project2:train_classifier' %}" method="get" style="margin-bottom: 10px;">
+            <button type="submit">Task 1 - Train Classifier</button>
+        </form>
+        <form action="{% url 'project2:load_classifier' %}" method="get" style="margin-bottom: 10px;">
+            <button type="submit">Task 1 - Load Classifier</button>
+        </form>
+        <form action="{% url 'project2:task2_index' %}" method="get" style="margin-bottom: 10px;">
+            <button type="submit">Task 2 - Active Learning</button>
+        </form>
+        <form action="{% url 'project2:task3_simulation' %}" method="get" style="margin-bottom: 10px;">
+            <button type="submit">Task 3 - Simulation</button>
+        </form>
+        <form action="{% url 'home:index' %}" method="get" style="margin-bottom: 10px;">
+            <button type="submit">Back to Home</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

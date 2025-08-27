@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto; padding: 16px; background: white; border-radius: 8px;">
+  <h1>Project 3 – Task 4: Counterfactual Explanations</h1>
+  <p>
+    Select an example <em>x</em> and a target label. The system will propose
+    counterfactuals close to <em>x</em> that change the prediction.
+  </p>
+
+  <form action="{% url 'project3:task4' %}" method="post">
+    {% csrf_token %}
+    <div>
+      <label for="example_id">Select Example (row index):</label><br>
+      <input type="number" id="example_id" name="example_id"
+             min="0" max="{{ max_index }}" step="1" required>
+    </div>
+    <div style="margin-top:12px;">
+      <label for="target_label">Target Label:</label><br>
+      <select id="target_label" name="target_label" required>
+        <option value="Adelie" {% if selected_label == "Adelie" %}selected{% endif %}>Adelie</option>
+        <option value="Chinstrap" {% if selected_label == "Chinstrap" %}selected{% endif %}>Chinstrap</option>
+        <option value="Gentoo" {% if selected_label == "Gentoo" %}selected{% endif %}>Gentoo</option>
+      </select>
+    </div>
+    <div style="margin-top:16px;">
+      <button type="submit">Generate Counterfactuals</button>
+    </div>
+  </form>
+
+  {% if counterfactuals %}
+    <h3 style="margin-top:24px;">Top Counterfactuals</h3>
+    <table border="1" cellpadding="6" style="border-collapse: collapse; width:100%;">
+      <thead style="background:#f5f5f5;">
+        <tr>
+          <th>#</th>
+          <th>Distance</th>
+          <th>Features (values of counterfactual instance)</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for cf in counterfactuals %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ cf.distance|floatformat:4 }}</td>
+          <td>
+            <ul style="margin:0; padding-left:16px;">
+              {% for key, value in cf.features.items %}
+                <li><strong>{{ key }}</strong>: {{ value|floatformat:3 }}</li>
+              {% endfor %}
+            </ul>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <p style="margin-top:20px;">
+    <a href="{% url 'project3:index' %}">← Back to Home</a>
+  </p>
+</div>
+{% endblock %}

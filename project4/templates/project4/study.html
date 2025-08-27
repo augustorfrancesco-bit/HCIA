@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="background-color: white; min-height: 100vh; padding: 32px;">
+
+  <h1 style="font-size: 28px; margin-bottom: 16px;">MovieLens User Study</h1>
+  <p style="font-size: 18px; margin-bottom: 24px;">
+    Help us improve our recommendation system by rating movies
+  </p>
+
+
+
+  {% if done %}
+    <p style="color: green; font-size: 18px; margin-bottom: 16px;">
+      You rated all movies! Thank you!
+    </p>
+    <p>You submitted <strong>{{ num_reviews }}</strong> reviews </p>
+
+    <h2 style="margin-top: 24px;"> Final Top Recommendations</h2>
+    {% if recommendations %}
+      <ol>
+        {% for rec in recommendations %}
+          <li>{{ rec.title }} <span style="color: gray;">(Score: {{ rec.score }})</span></li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p>No recommendations available.</p>
+    {% endif %}
+
+  {% else %}
+    <h2 style="margin-bottom: 8px;">Now Reviewing:</h2>
+    <p style="font-size: 20px; font-weight: bold; margin-bottom: 16px;">
+      {{ current_movie }}
+    </p>
+
+    <p>
+      Reviews submitted: <strong>{{ num_reviews }}</strong> / {{ total_movies }}
+    </p>
+
+    <form method="POST" style="margin-top: 16px;">
+      {% csrf_token %}
+      <label for="rating">Your Rating:</label>
+      <select name="rating" required class="form-select" style="margin: 8px 0;">
+        <option value="">-- Select --</option>
+        <option value="1">⭐ 1</option>
+        <option value="2">⭐⭐ 2</option>
+        <option value="3">⭐⭐⭐ 3</option>
+        <option value="4">⭐⭐⭐⭐ 4</option>
+        <option value="5">⭐⭐⭐⭐⭐ 5</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Submit Rating</button>
+    </form>
+
+    {% if recommendations %}
+      <h2 style="margin-top: 32px;">Current Top-5 Recommendations</h2>
+      <ol>
+        {% for rec in recommendations %}
+          <li>{{ rec.title }} <span style="color: gray;">(Score: {{ rec.score }})</span></li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+  {% endif %}
+
+  <div style="margin-top: 32px;">
+    <button id="delete-data" class="btn btn-danger">🗑 Delete My Data</button>
+    <a href="{% url 'project4:index' %}" class="btn btn-secondary">⬅ Go Back Home</a>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const consentOverlay = document.createElement("div");
+  consentOverlay.id = "consent-overlay";
+  consentOverlay.style.position = "fixed";
+  consentOverlay.style.top = "0";
+  consentOverlay.style.left = "0";
+  consentOverlay.style.width = "100%";
+  consentOverlay.style.height = "100%";
+  consentOverlay.style.background = "rgba(255,255,255,0.95)";
+  consentOverlay.style.display = "flex";
+  consentOverlay.style.justifyContent = "center";
+  consentOverlay.style.alignItems = "center";
+  consentOverlay.style.zIndex = "9999";
+
+  consentOverlay.innerHTML = `
+    <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); max-width: 400px; text-align: center;">
+      <h2>Consent Required</h2>
+      <p>You must agree to participate in this study before continuing.</p>
+      <label style="display:block; margin: 16px 0;">
+        <input type="checkbox" id="consentCheck"> I agree to participate and allow my ratings to be used.
+      </label>
+      <button id="consentBtn" class="btn btn-primary" disabled>Continue</button>
+    </div>
+  `;
+
+  // Only show overlay if user has NOT consented yet
+  if (!localStorage.getItem("userConsented")) {
+    document.body.appendChild(consentOverlay);
+  }
+
+  // Enable button only when checkbox is ticked
+  document.addEventListener("change", function(e) {
+    if (e.target.id === "consentCheck") {
+      document.getElementById("consentBtn").disabled = !e.target.checked;
+    }
+  });
+
+  // Save consent and remove overlay
+  document.addEventListener("click", function(e) {
+    if (e.target.id === "consentBtn") {
+      localStorage.setItem("userConsented", "true");
+      consentOverlay.remove();
+    }
+  });
+
+  // Delete data button clears consent too
+  document.getElementById("delete-data").addEventListener("click", function() {
+    fetch("{% url 'project4:delete_data' %}")
+      .then(res => res.json())
+      .then(data => {
+        alert("✅ " + data.message);
+        localStorage.removeItem("userConsented"); // force re-consent
+        location.reload();
+      });
+  });
+});
+</script>
+
+{% endblock %}

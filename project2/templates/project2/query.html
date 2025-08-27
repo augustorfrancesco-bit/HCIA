@@ -1,0 +1,11 @@
+<h2>Review for labeling:</h2>
+<p>{{ review }}</p>
+
+<form method="post" action="{% url 'project2:label_instance' %}">
+    {% csrf_token %}
+    <input type="hidden" name="id" value="{{ id }}">
+    <button name="label" value="positive">Positive</button>
+    <button name="label" value="negative">Negative</button>
+</form>
+
+<p>Current test accuracy: {{ accuracy|floatformat:2 }}</p>

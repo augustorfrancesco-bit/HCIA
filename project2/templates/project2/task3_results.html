@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="box">
+    <h2>Task 3 - Simulated Active Learning Results</h2>
+    <p>Strategy: {{ strategy }}</p>
+    <p>Iterations: {{ iterations }}</p>
+    <p>Final Accuracy: {{ final_accuracy|floatformat:4 }}</p>
+
+    <h3>Accuracy Progress</h3>
+    <ol>
+    {% for acc in accuracies %}
+        <li>{{ acc|floatformat:4 }}</li>
+    {% endfor %}
+    </ol>
+
+    <h3>Final Classification Report</h3>
+    <table border="1">
+        <tr>
+            <th>Label</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1</th>
+            <th>Support</th>
+        </tr>
+        {% for label, metrics in report.items %}
+            {% if metrics.precision %}
+            <tr>
+                <td>{{ label }}</td>
+                <td>{{ metrics.precision|floatformat:2 }}</td>
+                <td>{{ metrics.recall|floatformat:2 }}</td>
+                <td>{{ metrics.f1_score|floatformat:2 }}</td>
+                <td>{{ metrics.support }}</td>
+            </tr>
+            {% endif %}
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

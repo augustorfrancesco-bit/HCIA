@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Training Result</title>
+</head>
+<body>
+    <h1>Training Complete</h1>
+    <p>Accuracy: {{ accuracy }}%</p>
+
+    <a href="{% url 'project2:index' %}">Back to Project 2 Home</a>
+</body>
+</html>

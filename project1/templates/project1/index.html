@@ -1,0 +1,18 @@
+<h1>Project 1</h1>
+<p>Welcome to Project 1.</p>
+<a href="{% url 'project1:upload_csv' %}">Go to CSV Upload</a>
+
+<a href="{% url 'home:index' %}" class="btn btn-secondary" style="margin-bottom: 20px;">← Back to Home</a>
+
+<h2>Train Classifier (Task 4)</h2>
+<form method="get" action="{% url 'project1:train_classifier' %}">
+    <label>Test size (%):</label>
+    <input type="number" name="test_size" value="0.2" step="0.05" min="0.05" max="0.5">
+
+    <label>Max iterations:</label>
+    <input type="number" name="max_iter" value="1000">
+
+    <button type="submit">Run Training</button>
+
+</form>
+

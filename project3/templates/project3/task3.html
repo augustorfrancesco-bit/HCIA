@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto; padding: 16px; background: white;">
+  <h1>Project 3 – Task 3: Logistic Regression (λ controls feature sparsity)</h1>
+  <p>
+    Here we use Logistic Regression. Complexity = number of non-zero features used.
+    We minimize <code>ℓ + λΩ</code>, where <code>Ω = #features</code>.
+  </p>
+
+  <form id="task3-form">
+    {% csrf_token %}
+    <label for="lambda_slider"><strong>λ</strong></label>
+    <input id="lambda_slider" type="range"
+           min="{{ defaults.lambda_min }}"
+           max="{{ defaults.lambda_max }}"
+           step="{{ defaults.lambda_step }}"
+           value="{{ defaults.lambda_init }}"
+           style="width:100%;">
+    <div style="display:flex; justify-content:space-between; margin-top: 4px;">
+      <span>{{ defaults.lambda_min }}</span>
+      <span id="lambda_value">{{ defaults.lambda_init }}</span>
+      <span>{{ defaults.lambda_max }}</span>
+    </div>
+
+    <input type="hidden" name="random_state" value="{{ defaults.random_state }}">
+    <input type="hidden" name="test_size" value="{{ defaults.test_size }}">
+  </form>
+
+  <div id="metrics" style="margin: 12px 0; font-size: 1.05rem;">
+    <div><strong>Accuracy:</strong> <span id="m_acc">–</span></div>
+    <div><strong>Features used:</strong> <span id="m_feats">–</span></div>
+    <div><strong>Objective (ℓ + λΩ):</strong> <span id="m_obj">–</span></div>
+  </div>
+
+  <div style="margin-top: 12px;">
+    <a href="{% url 'project3:index' %}">← Back to Project 3</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  const form = document.getElementById("task3-form");
+  const slider = document.getElementById("lambda_slider");
+  const lambdaValue = document.getElementById("lambda_value");
+
+  const mAcc = document.getElementById("m_acc");
+  const mFeats = document.getElementById("m_feats");
+  const mObj = document.getElementById("m_obj");
+
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return decodeURIComponent(parts.pop().split(";").shift());
+    return null;
+  }
+  const csrftoken = getCookie("csrftoken");
+
+  let pending = null;
+  function debounce(fn, ms) {
+    return function(...args){
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(()=>fn.apply(this,args), ms);
+    }
+  }
+
+  function runOnce(lam) {
+    lambdaValue.textContent = lam;
+    const formData = new FormData(form);
+    formData.append("lambda", lam);
+
+    fetch("{% url 'project3:task3_run' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": csrftoken },
+      body: formData
+    })
+    .then(r=>r.json())
+    .then(data=>{
+      if (data.error) { console.error(data.error); return; }
+      mAcc.textContent = data.accuracy.toFixed(3);
+      mFeats.textContent = data.num_features;
+      mObj.textContent = data.objective.toFixed(6);
+    })
+    .catch(err=>console.error("Task3 fetch error:", err));
+  }
+
+  const runDebounced = debounce(runOnce, 200);
+  slider.addEventListener("input", e=>runDebounced(e.target.value));
+
+  runOnce(slider.value); // initial run
+})();
+</script>
+{% endblock %}
